@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a90050">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Goal Plan">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>My Goal Plan</title>
+<style>
+:root{
+  --bg:#fff8fb;--card:#fff;--blush:#fbe8f0;--line:#efbfd2;--rose:#d64b83;
+  --dark:#a90050;--deep:#730039;--ink:#33252c;--muted:#756970;
+  --later:#f4bdd2;--upcoming:#dc709b;--soon:#a90050;--done:#799281;--shadow:0 12px 30px #6b153018;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.app{max-width:1200px;margin:auto;min-height:100vh}
+.top{padding:28px 22px 16px;background:linear-gradient(135deg,#fff,var(--blush));border-bottom:1px solid var(--line)}
+.brand{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+h1{margin:0;color:var(--dark);font-family:Georgia,serif;font-style:italic;font-size:40px}
+.sub{color:var(--muted);margin-top:5px}
+.datepill{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:16px;color:var(--deep);font-weight:700}
+.nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#ffffffee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav button{border:0;background:var(--blush);color:var(--deep);padding:10px 13px;border-radius:12px;font-weight:750;white-space:nowrap}
+.nav button.active{background:var(--dark);color:#fff}
+.page{display:none;padding:20px}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+h2{margin:0 0 12px;color:var(--dark);font-family:Georgia,serif;font-style:italic}
+h3{margin:0 0 10px;color:var(--deep);font-size:14px;letter-spacing:.03em}
+label{display:block;margin:10px 0 5px;font-size:12px;color:var(--deep);font-weight:750}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px;font:inherit;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}
+button{font:inherit}
+.primary{border:0;background:var(--dark);color:#fff;padding:11px 14px;border-radius:11px;font-weight:750}
+.secondary{border:1px solid var(--dark);background:#fff;color:var(--dark);padding:10px 13px;border-radius:11px;font-weight:750}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:linear-gradient(145deg,#fff,var(--blush));border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.kpi b{display:block;font-size:28px;color:var(--dark)}
+.progress{height:17px;background:#f3dce6;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--dark);width:0;transition:.3s}
+.taskhead,.taskrow{display:grid;grid-template-columns:34px 1.2fr 1.5fr 140px 125px 155px;gap:9px;align-items:center}
+.taskhead{font-size:11px;color:var(--deep);font-weight:800;padding:6px 0 9px}
+.taskrow{padding:11px 0;border-top:1px solid #f4dbe5}
+.taskrow input[type=checkbox]{width:21px;height:21px;accent-color:var(--dark)}
+.status-later{background:var(--later)!important}.status-upcoming{background:var(--upcoming)!important;color:white}
+.status-soon{background:var(--soon)!important;color:white}.status-done{background:var(--done)!important;color:white}
+.small{font-size:12px;padding:8px 10px}
+.muted{color:var(--muted);font-size:12px}
+.ringwrap{display:flex;justify-content:center;align-items:center;padding:10px}
+.ring{--p:0; width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--dark) calc(var(--p)*1%),#f0d9e3 0);display:grid;place-items:center}
+.ring:before{content:"";width:118px;height:118px;background:#fff;border-radius:50%}
+.ringlabel{position:absolute;text-align:center}.ringlabel b{display:block;font-size:28px;color:var(--dark)}
+.streak{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.daydot{height:42px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.daydot.on{background:var(--rose);color:#fff}
+.calendar-list .item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0}
+.pill{display:inline-block;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:750}
+.brain{min-height:500px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:820px){
+ .span8,.span6,.span4{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}
+ .taskhead{display:none}.taskrow{grid-template-columns:30px 1fr}.taskrow>*:not(:first-child){grid-column:2}
+ h1{font-size:34px}.brand{align-items:center}
+}
+@media print{.nav,.no-print{display:none!important}.page{display:block!important;page-break-after:always}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand">
+  <div><h1>My Goal Plan</h1><div class="sub">Plan it. Work through the barriers. Follow the progress.</div></div>
+  <div class="datepill" id="todayLabel"></div>
+ </div>
+</header>
+<nav class="nav">
+ <button class="active" data-page="dashboard">Dashboard</button>
+ <button data-page="goal">Goal Builder</button>
+ <button data-page="action">Action Center</button>
+ <button data-page="progress">Progress Center</button>
+ <button data-page="calendar">Calendar</button>
+ <button data-page="brain">Brain Dump</button>
+ <button data-page="settings">Backup</button>
+</nav>
+
+<section id="dashboard" class="page active">
+ <div class="kpis">
+  <div class="kpi"><b id="kTotal">0</b>Total Tasks</div>
+  <div class="kpi"><b id="kDone">0</b>Completed</div>
+  <div class="kpi"><b id="kSoon">0</b>Due Soon</div>
+  <div class="kpi"><b id="kPct">0%</b>Adherence</div>
+ </div>
+ <div class="grid" style="margin-top:16px">
+  <div class="card span8"><h2>Current Goal</h2><textarea data-bind="goal"></textarea></div>
+  <div class="card span4"><h3>Target Date</h3><input type="date" data-bind="targetDate"><label>Today's Focus</label><textarea data-bind="currentFocus" style="min-height:70px"></textarea></div>
+  <div class="card span6"><h3>Overall Progress</h3><div class="progress"><span id="dashBar"></span></div><p class="muted" id="dashText"></p></div>
+  <div class="card span6"><h3>Upcoming Deadlines</h3><div id="upcomingMini"></div></div>
+ </div>
+</section>
+
+<section id="goal" class="page">
+ <div class="grid">
+  <div class="card span12"><h2>Identify the Goal</h2><textarea data-bind="goal"></textarea></div>
+  <div class="card span4"><h3>Why This Matters</h3><textarea data-bind="whyMatters"></textarea></div>
+  <div class="card span4"><h3>Success Looks Like</h3><textarea data-bind="successLooks"></textarea></div>
+  <div class="card span4"><h3>Resources I Need</h3><textarea data-bind="resources"></textarea></div>
+  <div class="card span6"><h3>What Is the Problem?</h3><textarea data-bind="problem"></textarea></div>
+  <div class="card span6"><h3>Root Cause</h3><textarea data-bind="rootCause"></textarea></div>
+  <div class="card span12"><h3>Contributing Factors / What Is Getting in My Way</h3><textarea data-bind="barriers"></textarea></div>
+  <div class="card span12"><h3>Plan to Work Through the Barriers</h3><textarea data-bind="barrierPlan"></textarea></div>
+ </div>
+</section>
+
+<section id="action" class="page">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><div><h2>Action Center</h2><div class="muted">No priority column. Status colors change automatically by due date.</div></div><button class="primary no-print" onclick="addTask()">Add Task</button></div>
+  <div class="taskhead"><div></div><div>Barrier / Challenge</div><div>Plan / Strategy</div><div>Due Date</div><div>Status</div><div>Actions</div></div>
+  <div id="tasks"></div>
+ </div>
+</section>
+
+<section id="progress" class="page">
+ <div class="grid">
+  <div class="card span4">
+   <h2>Progress Center</h2>
+   <div class="ringwrap"><div class="ring" id="ring"><div class="ringlabel"><b id="ringPct">0%</b><span>complete</span></div></div></div>
+  </div>
+  <div class="card span8">
+   <h3>Consistency This Week</h3><div class="streak" id="streak"></div>
+   <label>Check-In Date</label><input type="date" data-bind="checkInDate">
+   <label>Next Follow-Up</label><input type="date" data-bind="followUpDate">
+  </div>
+  <div class="card span6"><h3>What I Completed</h3><textarea data-bind="completedNotes"></textarea></div>
+  <div class="card span6"><h3>What Is Working</h3><textarea data-bind="workingNotes"></textarea></div>
+  <div class="card span6"><h3>What Needs to Change</h3><textarea data-bind="changeNotes"></textarea></div>
+  <div class="card span6"><h3>My Next Focus</h3><textarea data-bind="nextFocus"></textarea></div>
+ </div>
+</section>
+
+<section id="calendar" class="page">
+ <div class="grid">
+  <div class="card span8"><h2>Apple Calendar Queue</h2><p class="muted">Tap a task to download an Apple-compatible calendar event. Open it and choose Add.</p><div class="calendar-list" id="calendarQueue"></div></div>
+  <div class="card span4"><h3>Color Key</h3>
+   <p><span class="pill status-later">Later</span> More than 7 days</p>
+   <p><span class="pill status-upcoming">Upcoming</span> Within 7 days</p>
+   <p><span class="pill status-soon">Due Soon</span> Within 48 hours</p>
+   <p><span class="pill status-done">Done</span> Completed</p>
+  </div>
+ </div>
+</section>
+
+<section id="brain" class="page">
+ <div class="card"><h2>Brain Dump</h2><textarea class="brain" data-bind="notes" placeholder="Type anything here..."></textarea></div>
+</section>
+
+<section id="settings" class="page">
+ <div class="grid">
+  <div class="card span6"><h2>Planner Backup</h2><p>Export your planner regularly so your information is easy to restore.</p><div class="row no-print"><button class="primary" onclick="exportData()">Export Backup</button><label class="secondary" style="margin:0;cursor:pointer">Import Backup<input hidden type="file" accept=".json" onchange="importData(event)"></label></div></div>
+  <div class="card span6"><h3>Install on iPad</h3><p>Open this app in Safari, tap Share, then choose <b>Add to Home Screen</b>.</p><p class="muted">Calendar events still require Apple's final Add confirmation.</p></div>
+ </div>
+</section>
+<div class="footer">CONSISTENCY TODAY. RESULTS TOMORROW.</div>
+</div>
+
+<script>
+const KEY='myGoalPlanFinalV2';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{
+ goal:'',targetDate:'',currentFocus:'',whyMatters:'',successLooks:'',resources:'',problem:'',rootCause:'',
+ barriers:'',barrierPlan:'',checkInDate:'',followUpDate:'',completedNotes:'',workingNotes:'',
+ changeNotes:'',nextFocus:'',notes:'',tasks:[],activity:{}
+};
+const today=new Date();
+document.getElementById('todayLabel').textContent=today.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function save(){localStorage.setItem(KEY,JSON.stringify(state));refresh()}
+document.querySelectorAll('[data-bind]').forEach(el=>{
+ const k=el.dataset.bind;el.value=state[k]||'';
+ el.addEventListener('input',()=>{state[k]=el.value;sync(k,el.value);save()});
+});
+function sync(k,v){document.querySelectorAll(`[data-bind="${k}"]`).forEach(x=>{if(x.value!==v)x.value=v})}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active');
+});
+function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function addTask(){state.tasks.push({done:false,barrier:'',strategy:'',due:''});save()}
+function updateTask(i,k,v){
+ state.tasks[i][k]=v;
+ if(k==='done'&&v){const d=new Date().toISOString().slice(0,10);state.activity[d]=(state.activity[d]||0)+1}
+ save()
+}
+function delTask(i){if(confirm('Remove this task?')){state.tasks.splice(i,1);save()}}
+function status(t){
+ if(t.done)return ['Done','status-done'];
+ if(!t.due)return ['Later','status-later'];
+ const due=new Date(t.due+'T23:59:59'),days=(due-new Date())/86400000;
+ if(days<=2)return ['Due Soon','status-soon'];
+ if(days<=7)return ['Upcoming','status-upcoming'];
+ return ['Later','status-later'];
+}
+function renderTasks(){
+ const e=document.getElementById('tasks');
+ e.innerHTML=state.tasks.map((t,i)=>{const s=status(t);return `<div class="taskrow">
+  <input type="checkbox" ${t.done?'checked':''} onchange="updateTask(${i},'done',this.checked)">
+  <input placeholder="Barrier / challenge" value="${esc(t.barrier)}" onchange="updateTask(${i},'barrier',this.value)">
+  <input placeholder="Plan / strategy" value="${esc(t.strategy)}" onchange="updateTask(${i},'strategy',this.value)">
+  <input type="date" value="${t.due||''}" onchange="updateTask(${i},'due',this.value)">
+  <select disabled class="${s[1]}"><option>${s[0]}</option></select>
+  <div class="row no-print"><button class="primary small" onclick="addToCalendar(${i})">Calendar</button><button class="secondary small" onclick="delTask(${i})">Delete</button></div>
+ </div>`}).join('')||'<p class="muted">No tasks yet. Tap Add Task to begin.</p>'
+}
+function renderCalendar(){
+ const q=document.getElementById('calendarQueue');
+ q.innerHTML=state.tasks.filter(t=>t.due).map(t=>{const i=state.tasks.indexOf(t),s=status(t);return `<div class="item">
+ <b>${esc(t.strategy||t.barrier||'Untitled Task')}</b><div class="muted">${t.due} · <span class="pill ${s[1]}">${s[0]}</span></div>
+ <button class="primary small no-print" style="margin-top:8px" onclick="addToCalendar(${i})">Add to Apple Calendar</button></div>`}).join('')||'<p class="muted">Add due dates in the Action Center to see them here.</p>'
+}
+function addToCalendar(i){
+ const t=state.tasks[i];if(!t.due){alert('Add a due date first.');return}
+ const title=(t.strategy||t.barrier||'Goal Plan Task').replace(/\n/g,' ');
+ const desc=`Goal: ${state.goal||''}\\nBarrier: ${t.barrier||''}\\nPlan: ${t.strategy||''}`.replace(/,/g,'\\,');
+ const d=t.due.replaceAll('-',''),uid=Date.now()+'-'+i+'@mygoalplan';
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//My Goal Plan//EN\r\nBEGIN:VEVENT\r\nUID:${uid}\r\nDTSTAMP:${stamp}\r\nDTSTART:${d}T090000\r\nDTEND:${d}T100000\r\nSUMMARY:${title.replace(/,/g,'\\,')}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='Goal-Plan-'+t.due+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='My-Goal-Plan-Backup.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();location.reload()}catch{alert('That backup could not be read.')}};r.readAsText(f)}
+function renderStreak(){
+ const e=document.getElementById('streak');let html='';
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);html+=`<div class="daydot ${state.activity[k]?'on':''}">${d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,1)}</div>`}
+ e.innerHTML=html
+}
+function refresh(){
+ renderTasks();renderCalendar();renderStreak();
+ const total=state.tasks.length,done=state.tasks.filter(t=>t.done).length,soon=state.tasks.filter(t=>status(t)[0]==='Due Soon'&&!t.done).length,pct=total?Math.round(done/total*100):0;
+ kTotal.textContent=total;kDone.textContent=done;kSoon.textContent=soon;kPct.textContent=pct+'%';
+ dashBar.style.width=pct+'%';dashText.textContent=`${done} of ${total} tasks completed`;
+ ring.style.setProperty('--p',pct);ringPct.textContent=pct+'%';
+ const up=state.tasks.filter(t=>t.due&&!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
+ upcomingMini.innerHTML=up.map(t=>`<div class="muted" style="padding:5px 0"><b>${esc(t.strategy||t.barrier||'Task')}</b> · ${t.due}</div>`).join('')||'<span class="muted">No upcoming deadlines.</span>'
+}
+refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
